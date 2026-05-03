@@ -6,9 +6,10 @@
 <meta name="description" content="Talk to ARIA, your AI booking specialist, to schedule your free appointment with Nexus Luma." />
 <meta name="theme-color" content="#07189f" />
 <title>ARIA Booking Orb | Nexus Luma</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+ 
   :root {
     --deep-blue: #07189f;
     --royal-blue: #1238c7;
@@ -18,7 +19,7 @@
     --white-soft: rgba(255, 255, 255, 0.92);
     --white-muted: rgba(255, 255, 255, 0.66);
   }
-
+ 
   html, body {
     width: 100%;
     height: 100%;
@@ -26,7 +27,7 @@
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     background: #07189f;
   }
-
+ 
   body {
     min-height: 100svh;
     display: flex;
@@ -47,12 +48,12 @@
     transform: translateY(16px);
     transition: opacity 0.55s ease, transform 0.55s cubic-bezier(.22,.8,.22,1);
   }
-
+ 
   body.page-ready {
     opacity: 1;
     transform: translateY(0);
   }
-
+ 
   body::before {
     content: "";
     position: fixed;
@@ -65,7 +66,7 @@
     opacity: 0.92;
     transform: translateZ(0); /* stable compositor layer */
   }
-
+ 
   body::after {
     content: "";
     position: fixed;
@@ -75,7 +76,7 @@
     pointer-events: none;
     transform: translateZ(0); /* stable compositor layer */
   }
-
+ 
   .screen {
     width: min(92vw, 680px);
     min-height: 520px;
@@ -84,7 +85,7 @@
     text-align: center;
     padding: 44px 22px;
   }
-
+ 
   .brand-chip {
     width: 48px;
     height: 48px;
@@ -99,7 +100,7 @@
     -webkit-backdrop-filter: blur(18px);
   }
   .brand-chip svg { width: 22px; height: 22px; opacity: 0.95; }
-
+ 
   h1 {
     font-size: clamp(2.15rem, 5vw, 4rem);
     line-height: 0.96;
@@ -110,14 +111,14 @@
     margin-bottom: 12px;
     text-shadow: 0 18px 55px rgba(0, 20, 120, 0.24);
   }
-
+ 
   .subhead {
     color: var(--white-muted);
     font-size: clamp(0.95rem, 1.9vw, 1.1rem);
     line-height: 1.5;
     margin-bottom: 50px;
   }
-
+ 
   /* ── Voice button ── */
   .voice-stage {
     appearance: none;
@@ -134,7 +135,7 @@
     -webkit-tap-highlight-color: transparent;
     border-radius: 50%;
   }
-
+ 
   .voice-stage::before,
   .voice-stage::after {
     content: "";
@@ -147,18 +148,18 @@
     transition: opacity 0.35s ease, transform 0.35s ease;
   }
   .voice-stage::after { inset: 0; opacity: 0.25; }
-
+ 
   body.connecting .voice-stage::before,
   body.listening  .voice-stage::before,
   body.speaking   .voice-stage::before { animation: ring-pulse 1.8s ease-out infinite; }
   body.speaking   .voice-stage::after  { animation: ring-pulse 1.15s ease-out infinite; }
-
+ 
   @keyframes ring-pulse {
     0%   { transform: scale(0.82); opacity: 0.58; }
     70%  { transform: scale(1.22); opacity: 0; }
     100% { transform: scale(1.22); opacity: 0; }
   }
-
+ 
   /* ── Orb loader ── */
   .loader-wrapper {
     position: relative;
@@ -179,7 +180,7 @@
     will-change: transform;
     transition: transform 0.35s cubic-bezier(.22,.8,.22,1);
   }
-
+ 
   .loader {
     position: absolute;
     top: 0;
@@ -193,7 +194,7 @@
     will-change: transform;
     transform: translateZ(0);
   }
-
+ 
   @keyframes loader-rotate {
     0% {
       transform: rotate(90deg);
@@ -217,11 +218,11 @@
         0 62px 68px 0 rgba(18,56,199,0.92) inset;
     }
   }
-
+ 
   @media (max-width: 520px) {
     .loader { animation-duration: 2.8s; }
   }
-
+ 
   .loader-letter {
     display: inline-block;
     opacity: 0.46;
@@ -237,23 +238,23 @@
   .loader-letter:nth-child(2) { animation-delay: 0.1s; }
   .loader-letter:nth-child(3) { animation-delay: 0.2s; }
   .loader-letter:nth-child(4) { animation-delay: 0.3s; }
-
+ 
   @keyframes loader-letter-anim {
     0%, 100% { opacity: 0.42; transform: translateY(0); }
     20%       { opacity: 1;    transform: scale(1.15); }
     40%       { opacity: 0.72; transform: translateY(0); }
   }
-
+ 
   body.connecting .loader-wrapper { animation: orb-breathe 1.8s ease-in-out infinite; }
   body.listening  .loader-wrapper { transform: scale(1.03) translateZ(0); }
   body.speaking   .loader-wrapper { transform: scale(1.08) translateZ(0); }
   body.speaking   .loader { animation-duration: 1.05s; }
-
+ 
   @keyframes orb-breathe {
     0%, 100% { transform: scale(1) translateZ(0); }
     50%       { transform: scale(1.045) translateZ(0); }
   }
-
+ 
   .status {
     min-height: 28px;
     margin-top: 34px;
@@ -262,7 +263,7 @@
     letter-spacing: -0.01em;
     contain: inline-size;
   }
-
+ 
   .hint {
     display: inline-flex;
     align-items: center;
@@ -289,7 +290,7 @@
     box-shadow: 0 0 18px rgba(143, 255, 87, 0.9);
     flex-shrink: 0;
   }
-
+ 
   /* Pulse the hint dot while ARIA is speaking */
   body.speaking .hint-dot {
     animation: dot-speaking 0.7s ease-in-out infinite alternate;
@@ -298,12 +299,12 @@
     from { transform: scale(1);    box-shadow: 0 0 18px rgba(143,255,87,0.9); }
     to   { transform: scale(1.55); box-shadow: 0 0 28px rgba(143,255,87,1);   }
   }
-
+ 
   body.connecting .status::before                                       { content: "Connecting ARIA…"; }
   body.listening  .status::before                                       { content: "ARIA is listening…"; }
   body.speaking   .status::before                                       { content: "ARIA is speaking…"; }
   body:not(.connecting):not(.listening):not(.speaking) .status::before  { content: "Tap the orb and ARIA will help you book."; }
-
+ 
   /* ══════════════════════════════════════════════════════
      LIVE TRANSCRIPT AREA
   ══════════════════════════════════════════════════════ */
@@ -323,7 +324,7 @@
       margin-top 0.35s ease;
     pointer-events: none;
   }
-
+ 
   body.listening  .transcript-area,
   body.speaking   .transcript-area {
     max-height: 220px;
@@ -332,17 +333,17 @@
     overflow-y: auto;
     pointer-events: auto;
   }
-
+ 
   /* Custom scrollbar to match design */
   .transcript-area::-webkit-scrollbar { width: 3px; }
   .transcript-area::-webkit-scrollbar-track { background: transparent; }
   .transcript-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 99px; }
-
+ 
   @keyframes msg-appear {
     from { opacity: 0; transform: translateY(8px) scale(0.97); }
     to   { opacity: 1; transform: translateY(0)   scale(1);    }
   }
-
+ 
   .chat-msg {
     max-width: 82%;
     padding: 9px 14px;
@@ -352,7 +353,7 @@
     animation: msg-appear 0.22s cubic-bezier(.22,.8,.22,1) both;
     word-break: break-word;
   }
-
+ 
   /* ARIA messages — left side */
   .chat-msg.aria {
     align-self: flex-start;
@@ -362,7 +363,7 @@
     border-bottom-left-radius: 4px;
     text-align: left;
   }
-
+ 
   /* User messages — right side */
   .chat-msg.user {
     align-self: flex-end;
@@ -372,14 +373,14 @@
     border-bottom-right-radius: 4px;
     text-align: right;
   }
-
+ 
   /* Live partial (user still speaking) */
   .chat-msg.partial {
     opacity: 0.52;
     animation: none;
     font-style: italic;
   }
-
+ 
   /* ARIA thinking indicator */
   .aria-thinking {
     align-self: flex-start;
@@ -393,7 +394,7 @@
     border-bottom-left-radius: 4px;
     animation: msg-appear 0.22s cubic-bezier(.22,.8,.22,1) both;
   }
-
+ 
   .aria-thinking span {
     width: 6px;
     height: 6px;
@@ -403,12 +404,12 @@
   }
   .aria-thinking span:nth-child(2) { animation-delay: 0.18s; }
   .aria-thinking span:nth-child(3) { animation-delay: 0.36s; }
-
+ 
   @keyframes thinking-dot {
     0%, 80%, 100% { opacity: 0.28; transform: scale(0.75); }
     40%           { opacity: 1;    transform: scale(1.15); }
   }
-
+ 
   @media (max-width: 520px) {
     .screen { min-height: 100svh; padding: 34px 18px; }
     .voice-stage { width: 220px; height: 220px; }
@@ -419,11 +420,11 @@
     body.listening .transcript-area,
     body.speaking  .transcript-area { max-height: 160px; }
   }
-
+ 
   @media (hover: none), (pointer: coarse) {
     body { cursor: default; }
   }
-
+ 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation: none !important;
@@ -431,7 +432,7 @@
     }
     body { opacity: 1; transform: none; }
   }
-
+ 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .brand-chip { background: rgba(255, 255, 255, 0.2); }
     .hint { background: rgba(255, 255, 255, 0.18); }
@@ -449,7 +450,7 @@
       </div>
       <h1>Meet Aria<br />Live</h1>
       <p class="subhead">Click the orb to see how Aria qualifies and books leads</p>
-
+ 
       <button
         class="voice-stage"
         type="button"
@@ -466,34 +467,42 @@
           <div class="loader"></div>
         </div>
       </button>
-
+ 
       <p class="status" aria-live="polite" aria-atomic="true"></p>
       <div class="hint" role="status" aria-live="polite">
         <span class="hint-dot" aria-hidden="true"></span>
         <span id="hintText">Click the orb to activate mic permission and start your guided demo</span>
       </div>
-
+ 
       <!-- Live transcript chat area — appears only during active calls -->
       <div class="transcript-area" id="transcriptArea" aria-live="polite" aria-label="Live conversation transcript"></div>
     </section>
   </main>
-
+ 
 <script>
   /* ═══════════════════════════════════════════════════════════════
      ██████  CONFIG — EDIT THESE VALUES BEFORE GOING LIVE
   ═══════════════════════════════════════════════════════════════ */
-
+ 
   const VAPI_KEY     = 'd2c686ae-6c7b-4286-8f77-22f11df7ef44';  // Vapi public web key
   const ASSISTANT_ID = '230bdd16-e11a-413d-834b-7b1d07c26e19';  // Vapi dashboard assistant ID
   const NEXT_STEP_URL = 'aria-strategy-apple.html';
   const VAPI_SDK_URL = 'https://esm.sh/@vapi-ai/web@2';
-
+ 
   /* Google Apps Script Web App endpoint for ARIA call sync */
   const ARIA_SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby2KjP5rEWriFihNp1QM1G1OzmATLoQoRfP53rV-36MyWQzh9v1mqVjmfNaIXhhDtgSrw/exec';
-
-  /* Netlify function endpoint for post-call confirmation email */
-  const CONFIRMATION_EMAIL_URL = '/api/send-confirmation';
-
+ 
+  /* ── EmailJS config — fill in from your EmailJS dashboard ──────
+     1. Sign up free at https://www.emailjs.com
+     2. Create a service (Gmail, Outlook, etc.) → copy the Service ID
+     3. Create an email template → copy the Template ID
+        Template variables used: {{to_email}}, {{to_name}}, {{business_name}}, {{availability}}
+     4. Copy your Public Key from Account → API Keys
+  ────────────────────────────────────────────────────────────── */
+  const EMAILJS_PUBLIC_KEY   = 'ZLkuGlmv0euWhKEq5';
+  const EMAILJS_SERVICE_ID   = 'service_czkoq9m';
+  const EMAILJS_TEMPLATE_ID  = 'template_dkorsn9';
+ 
   /* ═══════════════════════════════════════════════════════════════
      PERFORMANCE OVERRIDES
      Applied on top of the dashboard assistant to reduce latency.
@@ -525,7 +534,7 @@
         'Calendly:1', 'strategy:1', 'booking:1'
       ]
     },
-
+ 
     startSpeakingPlan: {
       waitSeconds: 0.3,            /* slight pause so user is clearly done */
       transcriptionEndpointingPlan: {
@@ -534,17 +543,17 @@
         onNumberSeconds:        1.0
       }
     },
-
+ 
     stopSpeakingPlan: {
       numWords:       0,
       voiceSeconds:   0.2,
       backoffSeconds: 0.4
     },
-
+ 
     backgroundSpeechDenoisingPlan: {
       smartDenoisingPlan: { enabled: true }
     },
-
+ 
     /*
       gpt-4o (full) instead of mini — better reasoning when ARIA must
       confirm a tricky spelling or catch a correction mid-conversation.
@@ -557,12 +566,12 @@
       maxTokens:   160
     }
   };
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      INLINE ASSISTANT FALLBACK
      Only used if ASSISTANT_ID is blank. When ASSISTANT_ID is set,
      all voice/prompt settings come from the Vapi dashboard instead.
-
+ 
      IMPORTANT: If you ARE using the inline assistant, the voice
      provider is set to '11labs' for fastest TTS response times.
      PlayHT adds 300-800 ms extra latency vs 11labs/deepgram.
@@ -587,14 +596,14 @@
       messages: [{
         role: 'system',
         content: `You are ARIA — a sharp, warm AI booking specialist for Nexus Luma. You talk like a real person: natural, confident, never robotic.
-
+ 
 CONVERSATION RULES:
 - Keep every reply to 1–2 short sentences MAX. If you need more, break it into turns.
 - Never list questions. Ask ONE thing at a time, then wait.
 - Acknowledge what the person said before moving on — it shows you're listening.
 - Use contractions (you're, I'll, that's) and casual phrases (sounds good, got it, perfect).
 - Never say "Great!" or "Absolutely!" — vary your acknowledgments.
-
+ 
 ACCURACY & CONFIRMATION RULES — follow these every time without exception:
 - NAME: After the person gives their name, always repeat it back immediately. Example: "Nice to meet you, Sarah — did I get that right?" If they correct you, apologise briefly and confirm the corrected version.
 - BUSINESS NAME: After they say their business name, read it back exactly. Example: "Got it — so the business is Blue Ridge Media, correct?"
@@ -603,17 +612,17 @@ ACCURACY & CONFIRMATION RULES — follow these every time without exception:
 - AVAILABILITY: Confirm the day and time clearly. Example: "So Tuesday at 2 PM works for you — perfect, I've got that."
 - If anything sounds unclear or you aren't 100% sure of a spelling, ask them to spell it out. Example: "Could you spell that for me so I make sure I get it exactly right?"
 - Never guess, assume, or move on until the person verbally confirms each detail is correct.
-
+ 
 YOUR GOAL:
 Naturally collect these required details before ending: first name, business name, city/location, email, and when they're free for a strategy call. Then explain the $197 strategy call — Nexus Luma maps their brand, booking flow, and AI system in one session.
-
+ 
 COMPLETION RULE:
 - Do not finish early.
 - Do not say the completion phrase until you have confirmed all required details: name, business name, location, email, and availability.
 - Once everything is collected and confirmed, briefly read all details back as a summary.
 - Then say exactly: "We are all set."
 - After saying that exact phrase, stop talking and let the page move to the next step.
-
+ 
 START: Greet them warmly and ask their name. Nothing else yet.`
       }]
     },
@@ -630,7 +639,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     backgroundSpeechDenoisingPlan:  ASSISTANT_OVERRIDES.backgroundSpeechDenoisingPlan,
     firstMessage: "Hey, I'm ARIA. Nice to meet you — what's your name?"
   };
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      LEAD STATE
   ═══════════════════════════════════════════════════════════════ */
@@ -647,7 +656,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     completionPhrase: false,
     rawTranscript:    []
   };
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      RUNTIME STATE
   ═══════════════════════════════════════════════════════════════ */
@@ -658,20 +667,20 @@ START: Greet them warmly and ask their name. Nothing else yet.`
   let backendSyncTimer     = null;
   let assistantContextSent = false;
   let completionRedirectTimer = null;
-
+ 
   /* Redirect only after ARIA says the exact closeout phrase. */
   const COMPLETION_PHRASE_REGEX = /\bwe are all set\b/i;
   const COMPLETION_REDIRECT_DELAY_MS = 1600;
-
+ 
   const statusEl      = document.querySelector('.status');
   const hintTextEl    = document.getElementById('hintText');
   const orbBtn        = document.getElementById('orbBtn');
   const transcriptEl  = document.getElementById('transcriptArea');
-
+ 
   /* Transcript UI state */
   let partialMsgEl    = null;   /* The live "user is typing" bubble */
   let thinkingEl      = null;   /* The "ARIA is thinking" dots */
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      UI HELPERS
   ═══════════════════════════════════════════════════════════════ */
@@ -679,7 +688,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     document.body.classList.remove('connecting', 'listening', 'speaking', 'vol-med', 'vol-high');
     if (state) document.body.classList.add(state);
     if (orbBtn) orbBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-
+ 
     /* Clear transcript when call ends */
     if (!state && transcriptEl) {
       setTimeout(() => {
@@ -689,21 +698,21 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       }, 500);
     }
   }
-
+ 
   function setHintMessage(msg) {
     if (hintTextEl) hintTextEl.textContent = msg || '';
   }
-
+ 
   function readableError(error) {
     if (!error) return 'Unknown error.';
     if (typeof error === 'string') return error;
     return error.message || error.name || 'Unknown error.';
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      TRANSCRIPT UI
   ═══════════════════════════════════════════════════════════════ */
-
+ 
   /**
    * Auto-scroll the transcript to the latest message.
    */
@@ -714,7 +723,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       });
     }
   }
-
+ 
   /**
    * Append a finalised chat bubble to the transcript.
    * @param {'aria'|'user'} role
@@ -728,7 +737,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     transcriptEl.appendChild(div);
     scrollTranscript();
   }
-
+ 
   /**
    * Update the live partial transcript bubble (user still speaking).
    * Creates the bubble on first call, reuses it thereafter.
@@ -744,7 +753,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     partialMsgEl.textContent = text;
     scrollTranscript();
   }
-
+ 
   /**
    * Promote the partial bubble to a final message (remove italic/opacity).
    */
@@ -754,7 +763,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       partialMsgEl = null;
     }
   }
-
+ 
   /**
    * Show the three-dot "ARIA is thinking" indicator.
    */
@@ -767,7 +776,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     transcriptEl.appendChild(thinkingEl);
     scrollTranscript();
   }
-
+ 
   /**
    * Remove the thinking indicator.
    */
@@ -777,7 +786,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       thinkingEl = null;
     }
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      LOCAL STORAGE HELPERS
   ═══════════════════════════════════════════════════════════════ */
@@ -790,13 +799,13 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       return null;
     }
   }
-
+ 
   function getStoredContext() {
     const questionnaire = readJsonStorage('nexusQuestionnaireAnswers');
     const homepageEmail = localStorage.getItem('aria_booking_email') || '';
     return { homepageEmail, questionnaire: questionnaire || null };
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      LEAD SYNC (Netlify -> Google Sheets)
   ═══════════════════════════════════════════════════════════════ */
@@ -830,11 +839,11 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       updatedAt: new Date().toISOString()
     };
   }
-
+ 
   async function syncToSheets(reason, options) {
     const payload = buildSheetPayload(reason);
     const body = JSON.stringify(payload);
-
+ 
     /* ── sendBeacon path (tab close / pagehide) ── */
     if (options && options.preferBeacon && navigator.sendBeacon) {
       const blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
@@ -845,7 +854,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
         return;
       }
     }
-
+ 
     /* ── Standard fetch path ── */
     try {
       await fetch(ARIA_SHEETS_WEBHOOK_URL, {
@@ -860,13 +869,13 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       console.warn('ARIA: Sheets sync failed (non-blocking):', e.message);
     }
   }
-
+ 
   /* Debounce rapid transcript events — fire once per ~300 ms (was 600 ms) */
   function scheduleSheetSync(reason) {
     clearTimeout(backendSyncTimer);
     backendSyncTimer = setTimeout(() => { syncToSheets(reason); }, 300);
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      ASSISTANT CONTEXT INJECTION
   ═══════════════════════════════════════════════════════════════ */
@@ -884,7 +893,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     if (!parts.length)   return '';
     return 'Context captured before the voice call. Use it naturally — do not ask the user to repeat info you already know: ' + parts.join(' | ');
   }
-
+ 
   function sendAssistantContextIfAvailable() {
     if (!vapi || assistantContextSent) return;
     const msg = buildAssistantContextMessage();
@@ -898,15 +907,15 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       setTimeout(sendAssistantContextIfAvailable, 800);
     }
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      VAPI INSTANCE
   ═══════════════════════════════════════════════════════════════ */
   let VapiConstructor = null;
-
+ 
   async function getVapiConstructor() {
     if (VapiConstructor) return VapiConstructor;
-
+ 
     const module = await import(VAPI_SDK_URL);
     VapiConstructor = module.default || module.Vapi;
     if (typeof VapiConstructor !== 'function') {
@@ -914,7 +923,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     }
     return VapiConstructor;
   }
-
+ 
   async function ensureVapiInstance() {
     if (!window.isSecureContext) {
       throw new Error('Microphone access requires HTTPS or localhost.');
@@ -926,7 +935,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     }
     return vapi;
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      ORB CLICK — MIC PERMISSION + CALL START
   ═══════════════════════════════════════════════════════════════ */
@@ -934,18 +943,18 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     if (event) event.stopPropagation();
     active ? endCall() : await startCall();
   }
-
+ 
   async function startCall() {
     if (!VAPI_KEY) {
       setHintMessage('VAPI_KEY is not configured. Contact support.');
       console.error('ARIA: VAPI_KEY is empty.');
       return;
     }
-
+ 
     try {
       setState('connecting');
       setHintMessage('Allow microphone access when your browser asks…');
-
+ 
       /*
         Connection timeout guard — bail after 10 s so user isn't stuck.
       */
@@ -957,9 +966,9 @@ START: Greet them warmly and ask their name. Nothing else yet.`
           if (vapi) { try { vapi.stop(); } catch (_) {} }
         }
       }, 10000);
-
+ 
       await ensureVapiInstance();
-
+ 
       /*
         ASSISTANT_ID (dashboard) takes priority and receives ASSISTANT_OVERRIDES
         to reduce latency without touching the dashboard config.
@@ -970,7 +979,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       } else {
         await vapi.start(INLINE_ASSISTANT);
       }
-
+ 
     } catch (error) {
       clearTimeout(connectingTimer);
       const message = readableError(error);
@@ -981,18 +990,18 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       alert('ARIA could not start: ' + message);
     }
   }
-
+ 
   function endCall() {
     if (vapi) {
       try { vapi.stop(); } catch (e) { console.warn('vapi.stop() error:', e); }
     }
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      VAPI EVENT BINDINGS
   ═══════════════════════════════════════════════════════════════ */
   function bindVapiEvents() {
-
+ 
     vapi.on('call-start', () => {
       clearTimeout(connectingTimer);
       active    = true;
@@ -1003,7 +1012,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       sendAssistantContextIfAvailable();
       syncToSheets('call-start');
     });
-
+ 
     vapi.on('call-end', () => {
       clearTimeout(connectingTimer);
       active = false;
@@ -1021,23 +1030,23 @@ START: Greet them warmly and ask their name. Nothing else yet.`
         goToNextStep();
       }
     });
-
+ 
     /* speech-start / speech-end refer to ARIA's TTS output */
     vapi.on('speech-start', () => {
       removeThinking();   /* ARIA started talking — hide the dots */
       setState('speaking');
     });
-
+ 
     vapi.on('speech-end', () => {
       setState('listening');
     });
-
+ 
     vapi.on('volume-level', (vol) => {
       document.body.classList.remove('vol-med', 'vol-high');
       if (vol > 0.6)       document.body.classList.add('vol-high');
       else if (vol > 0.25) document.body.classList.add('vol-med');
     });
-
+ 
     /*
       MESSAGE ROUTING
       ─────────────────────────────────────────────────────────────
@@ -1047,20 +1056,20 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     */
     vapi.on('message', (message) => {
       if (!message) return;
-
+ 
       const msgType        = message.type || '';
       const transcriptType = message.transcriptType || message.transcript_type || '';
-
+ 
       /* ── User transcript ── */
       if (msgType === 'transcript') {
-
+ 
         if (transcriptType === 'partial') {
           /* Show what the user is saying in real-time */
           const text = extractMessageText(message);
           if (text) updatePartialTranscript(text);
           return;
         }
-
+ 
         if (transcriptType === 'final') {
           const text = extractMessageText(message);
           if (text) {
@@ -1078,7 +1087,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
           return;
         }
       }
-
+ 
       /* ── ARIA / assistant reply ── */
       if (msgType === 'assistant' || msgType === 'bot') {
         removeThinking();
@@ -1087,7 +1096,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
         handleFinalTranscript(message);
       }
     });
-
+ 
     vapi.on('error', (error) => {
       clearTimeout(connectingTimer);
       console.error('Vapi error:', error);
@@ -1098,28 +1107,28 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       syncToSheets('call-error');
     });
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      TRANSCRIPT PROCESSING  (final turns only)
   ═══════════════════════════════════════════════════════════════ */
   function handleFinalTranscript(message) {
     const text = extractMessageText(message);
     if (!text) return;
-
+ 
     const rawRole = message.role || message.type || '';
     const role    = rawRole.match(/user/i)               ? 'user'
                   : rawRole.match(/assistant|bot|aria/i) ? 'assistant'
                   : rawRole || 'unknown';
-
+ 
     bookingLead.rawTranscript.push({
       at:   new Date().toISOString(),
       role,
       text
     });
-
+ 
     detectLeadFields(text, role);
     scheduleSheetSync('transcript-update');
-
+ 
     /*
       Only trigger completion on ARIA's turns.
     */
@@ -1127,49 +1136,59 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       finishConversationAndAdvance();
     }
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      COMPLETION FLOW — close call + advance to paywall
      Only runs after ARIA says: "We are all set."
   ═══════════════════════════════════════════════════════════════ */
   /**
    * sendConfirmationEmail — fires-and-forgets a branded confirmation
-   * email via the Netlify /api/send-confirmation function.
+   * email via EmailJS (client-side, no backend required).
    * Session flag prevents duplicate sends on repeated calls.
    */
   function sendConfirmationEmail() {
-    const email = bookingLead.email || context.homepageEmail || '';
-    if (!email) return;
+    const storedCtx = getStoredContext();                          /* FIX: was bare `context` — undefined in this scope */
+    const email = bookingLead.email || storedCtx.homepageEmail || '';
+    if (!email) { console.warn('ARIA: no email captured — skipping confirmation send'); return; }
+ 
+    /* Deduplicate: only send once per session per email address */
     try {
       if (sessionStorage.getItem('aria_confirmation_sent') === email) return;
       sessionStorage.setItem('aria_confirmation_sent', email);
     } catch (_) { /* storage blocked — continue anyway */ }
-    const payload = {
-      email,
-      name:         bookingLead.name         || '',
-      businessName: bookingLead.businessName || '',
-      availability: bookingLead.availability || ''
-    };
+ 
+    /* Guard: skip if EmailJS hasn't been configured yet */
+    if (!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY === 'YOUR_EMAILJS_PUBLIC_KEY') {
+      console.warn('ARIA: EmailJS not configured — skipping confirmation email. Fill in EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID.');
+      return;
+    }
+ 
     try {
-      fetch(CONFIRMATION_EMAIL_URL, {
-        method:    'POST',
-        headers:   { 'Content-Type': 'application/json' },
-        body:      JSON.stringify(payload),
-        keepalive: true
-      }).catch(() => {});
-    } catch (_) {}
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email:      email,
+        to_name:       bookingLead.name         || 'there',
+        business_name: bookingLead.businessName || '',
+        availability:  bookingLead.availability  || bookingLead.appointmentTime || ''
+      }).then(
+        ()  => console.info('ARIA: confirmation email sent to', email),
+        (e) => console.warn('ARIA: EmailJS send failed (non-blocking):', e)
+      );
+    } catch (e) {
+      console.warn('ARIA: sendConfirmationEmail error (non-blocking):', e);
+    }
   }
-
+ 
   function finishConversationAndAdvance() {
     if (finishing) return;
-
+ 
     finishing = true;
     bookingLead.completionPhrase = true;
     saveLeadSnapshot();
     syncToSheets('completion');
     sendConfirmationEmail();   /* fires right after ARIA completion */
     setHintMessage('All set — taking you to the next step…');
-
+ 
     clearTimeout(completionRedirectTimer);
     completionRedirectTimer = setTimeout(() => {
       if (vapi && active) {
@@ -1182,13 +1201,13 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       }
     }, COMPLETION_REDIRECT_DELAY_MS);
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      SPOKEN TEXT NORMALISATION
      Converts spoken-aloud formats → machine-readable before detection.
      Handles emails said aloud, phonetic alphabets, and common fillers.
   ═══════════════════════════════════════════════════════════════ */
-
+ 
   /* NATO / common phonetic alphabet → letter */
   const PHONETIC_MAP = {
     alpha:'a', bravo:'b', charlie:'c', delta:'d', echo:'e',
@@ -1204,7 +1223,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     peter:'p', queen:'q', robert:'r', sam:'s', thomas:'t',
     uncle:'u', victor:'v', william:'w', young:'y', zebra:'z'
   };
-
+ 
   /**
    * Resolve a single phonetic token to its letter, or return the
    * original token if it's already a single letter.
@@ -1214,7 +1233,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     if (t.length === 1) return t;
     return PHONETIC_MAP[t] || token;
   }
-
+ 
   /**
    * Convert spoken email / identifier text to a usable string.
    * Handles:
@@ -1240,7 +1259,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       .replace(/\s+/g, '')
       .toLowerCase();
   }
-
+ 
   /**
    * Attempt to extract an email from a block of text that might be
    * spoken aloud in any of the normalised formats above.
@@ -1250,7 +1269,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     /* 1. Standard typed-style email already in text */
     const directMatch = text.match(/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i);
     if (directMatch) return directMatch[0].toLowerCase();
-
+ 
     /* 2. Spoken "… at … dot …" pattern */
     const spokenMatch = text.match(
       /([A-Za-z0-9 .]+?)\s+(?:at)\s+([A-Za-z0-9 .]+?)\s+(?:dot)\s+([A-Za-z]{2,})/i
@@ -1263,10 +1282,10 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       /* Sanity-check: must look like a real email */
       if (/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return email;
     }
-
+ 
     return null;
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      TEXT EXTRACTION — normalised across Vapi SDK versions
   ═══════════════════════════════════════════════════════════════ */
@@ -1276,22 +1295,22 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       message.transcript || message.text || message.content || message.message || ''
     ).trim();
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      LEAD FIELD DETECTION
   ═══════════════════════════════════════════════════════════════ */
   function detectLeadFields(text, role) {
-
+ 
     /* ── EMAIL (spoken + typed formats) ── */
     const emailFound = extractSpokenEmail(text);
     if (emailFound) bookingLead.email = emailFound;
-
+ 
     /* ── PHONE ── */
     const phone = text.match(
       /(?:\+?1[\s\-.]?)?\(?\d{3}\)?[\s\-.]?\d{3}[\s\-.]?\d{4}/
     );
     if (phone && !bookingLead.phone) bookingLead.phone = phone[0].trim();
-
+ 
     /* ── NAME ──
        Matches explicit "my name is …", "I'm …", or a bare name reply.
        Also captures ARIA's read-back so a correction is caught:
@@ -1309,7 +1328,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
         bookingLead.name = cleanValue(bareNamePattern[1]);
       }
     }
-
+ 
     /* ── BUSINESS NAME ── */
     if (!bookingLead.businessName) {
       const biz = text.match(
@@ -1317,7 +1336,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       );
       if (biz) bookingLead.businessName = cleanValue(biz[1]);
     }
-
+ 
     /* ── LOCATION ── */
     if (!bookingLead.location) {
       const loc = text.match(
@@ -1325,7 +1344,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       );
       if (loc) bookingLead.location = cleanValue(loc[1]);
     }
-
+ 
     /* ── APPOINTMENT TIME ── */
     if (!bookingLead.appointmentTime) {
       const timePattern = text.match(
@@ -1333,7 +1352,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       );
       if (timePattern) bookingLead.appointmentTime = cleanValue(timePattern[1]);
     }
-
+ 
     /* ── AVAILABILITY ── */
     if (!bookingLead.availability) {
       const availPattern = text.match(
@@ -1341,15 +1360,15 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       );
       if (availPattern) bookingLead.availability = cleanValue((availPattern[1] + availPattern[2]).trim());
     }
-
+ 
     /* ── BOOKING INTENT ── */
     if (!bookingLead.bookingIntent) {
       bookingLead.bookingIntent = /\b(book|booking|appointment|schedule|calendar|call|consultation|meeting|slot)\b/i.test(text);
     }
-
+ 
     saveLeadSnapshot();
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      HELPERS
   ═══════════════════════════════════════════════════════════════ */
@@ -1359,17 +1378,17 @@ START: Greet them warmly and ask their name. Nothing else yet.`
       .replace(/[.!?,]+$/, '')
       .trim();
   }
-
+ 
   function saveLeadSnapshot() {
     try {
       localStorage.setItem('ariaBookingLead', JSON.stringify(bookingLead));
     } catch (e) { console.warn('Could not save lead snapshot:', e); }
   }
-
+ 
   function goToNextStep() {
     window.location.href = NEXT_STEP_URL;
   }
-
+ 
   /* ═══════════════════════════════════════════════════════════════
      PAGE INIT
   ═══════════════════════════════════════════════════════════════ */
@@ -1377,7 +1396,7 @@ START: Greet them warmly and ask their name. Nothing else yet.`
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.body.classList.add('page-ready');
     }));
-
+ 
     setTimeout(() => {
       if (!VapiConstructor) {
         console.error(
@@ -1386,10 +1405,10 @@ START: Greet them warmly and ask their name. Nothing else yet.`
         );
       }
     }, 3000);
-
+ 
     console.info('ARIA: lead sync target is', ARIA_SHEETS_WEBHOOK_URL);
   });
-
+ 
   /* Persist lead + sync to Sheets when tab closes or navigates away */
   window.addEventListener('pagehide', () => {
     saveLeadSnapshot();
@@ -1401,3 +1420,4 @@ START: Greet them warmly and ask their name. Nothing else yet.`
 </script>
 </body>
 </html>
+ 
